@@ -1,0 +1,8 @@
+EEL
+psutil
+pystray
+Pillow
+pywebview
+pyinstaller
+pytest
+pytest-mock

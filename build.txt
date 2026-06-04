@@ -1,0 +1,1 @@
+python -m nuitka --standalone --onefile --windows-console-mode=disable --include-data-dir=web=web --output-dir=dist --product-name="Monitoring System" --file-version="1.0.0" main.py

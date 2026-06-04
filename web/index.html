@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Monitoring System</title>
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="alternate icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect x=%224%22 y=%224%22 width=%2256%22 height=%2256%22 rx=%2214%22 fill=%22%234ea1ff%22/><rect x=%2216%22 y=%2216%22 width=%2232%22 height=%2224%22 rx=%223%22 fill=%22%23fff%22 opacity=%22.9%22/><rect x=%2226%22 y=%2240%22 width=%2212%22 height=%223%22 rx=%221.5%22 fill=%22%23fff%22 opacity=%22.8%22/><rect x=%2222%22 y=%2243%22 width=%2220%22 height=%223%22 rx=%221.5%22 fill=%22%23fff%22 opacity=%22.6%22/></svg>">
+    <link rel="stylesheet" href="css/style.css">
+    <script type="text/javascript" src="/eel.js"></script>
+</head>
+<body class="theme-dark" data-view="loading">
+    <!-- ============= AUTH VIEW ============= -->
+    <section id="view-auth" class="view view-auth hidden">
+        <div class="auth-card">
+            <div class="auth-top-bar">
+                <button id="btn-lang-auth" class="lang-btn" title="Switch language">EN</button>
+                <button id="btn-theme-auth" class="lang-btn" title="Toggle theme">☀</button>
+            </div>
+            <h1 class="auth-title">Monitoring System</h1>
+            <p class="auth-sub" id="auth-sub" data-i18n="loading">Загрузка…</p>
+
+            <form id="form-login" class="auth-form hidden">
+                <label><span data-i18n="password">Пароль</span>
+                    <input type="password" id="login-password" autocomplete="current-password" required>
+                </label>
+                <button type="submit" class="btn btn-primary" data-i18n="login">Войти</button>
+                <p class="auth-hint" id="login-hint"><span data-i18n="login_hint">Введите пароль пользователя</span> <b id="login-username">…</b></p>
+            </form>
+
+            <form id="form-register" class="auth-form hidden">
+                <label><span data-i18n="username">Имя пользователя</span>
+                    <input type="text" id="reg-username" autocomplete="username" required>
+                </label>
+                <label><span data-i18n="password">Пароль</span>
+                    <input type="password" id="reg-password" autocomplete="new-password" required>
+                </label>
+                <label><span data-i18n="repeat_password">Повторите пароль</span>
+                    <input type="password" id="reg-password2" autocomplete="new-password" required>
+                </label>
+                <button type="submit" class="btn btn-primary" data-i18n="register">Зарегистрироваться</button>
+                <p class="auth-hint" data-i18n="reg_hint">После регистрации сбросить пароль будет невозможно.</p>
+            </form>
+
+            <p class="auth-msg" id="auth-msg"></p>
+        </div>
+    </section>
+
+    <!-- ============= MAIN VIEW ============= -->
+    <section id="view-main" class="view view-main hidden">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><span data-i18n="pcs_on_network">ПК в сети</span> <span id="peer-count" class="peer-count">0</span></h2>
+                <button id="btn-refresh-peers" class="icon-btn" data-i18n-title="refresh" title="Обновить">↻</button>
+            </div>
+            <ul id="peer-list" class="peer-list"></ul>
+            <div class="sidebar-footer">
+                <button id="btn-self" class="btn btn-ghost btn-block" data-i18n="this_pc">Этот ПК</button>
+                <label class="autorun-label" data-i18n-title="autostart" title="Автоматический запуск при входе в систему">
+                    <input type="checkbox" id="chk-autorun"> <span data-i18n="autostart">Автозапуск</span>
+                </label>
+                <button id="btn-debug" class="btn btn-ghost btn-block" style="margin-top:4px" data-i18n-title="diagnostics" data-i18n="diagnostics" title="Диагностика P2P">🛠 Диагностика</button>
+                <button id="btn-quit" class="btn btn-ghost btn-block" data-i18n="exit">Выход</button>
+            </div>
+        </aside>
+
+        <main class="content">
+            <header class="content-header">
+                <h1 id="pc-title">—</h1>
+                <span class="status-badge" id="pc-status-badge">…</span>
+                <span class="live-dot" id="live-indicator" title="Обновляется каждые 3с">●</span>
+                <div class="top-bar">
+                    <button id="btn-lang" class="lang-btn" title="Switch language">EN</button>
+                    <button id="btn-theme-top" class="lang-btn" title="Toggle theme">☀</button>
+                </div>
+            </header>
+
+            <div class="grid">
+                <!-- System info -->
+                <article class="card">
+                    <h3 data-i18n="system">Система</h3>
+                    <table class="kv">
+                        <tr><th data-i18n="pc_name">Имя ПК</th><td id="info-name">—</td></tr>
+                        <tr><th data-i18n="ip">IP</th><td id="info-ip">—</td></tr>
+                        <tr><th data-i18n="local_ips">Лок. IP</th><td id="info-local-ips">—</td></tr>
+                        <tr><th data-i18n="mac">MAC</th><td id="info-mac">—</td></tr>
+                        <tr><th data-i18n="platform">Платформа</th><td id="info-platform">—</td></tr>
+                        <tr><th data-i18n="os_version">Версия ОС</th><td id="info-os">—</td></tr>
+                    </table>
+                </article>
+
+                <!-- Resources -->
+                <article class="card">
+                    <h3 data-i18n="resources">Ресурсы</h3>
+                    <div class="bar"><label>CPU</label><div class="bar-track"><div class="bar-fill" id="bar-cpu"></div></div><span id="bar-cpu-val">—</span></div>
+                    <div id="cpu-info" class="muted" style="font-size:12px;margin-top:4px"></div>
+                    <div class="bar"><label>RAM</label><div class="bar-track"><div class="bar-fill" id="bar-ram"></div></div><span id="bar-ram-val">—</span></div>
+                    <div id="ram-info" class="muted" style="font-size:12px;margin-top:4px"></div>
+                    <hr class="bar-sep">
+                    <div id="gpu-section">
+                        <div class="bar" id="gpu-first"><label>GPU</label><div class="bar-track"><div class="bar-fill" id="bar-gpu"></div></div><span id="bar-gpu-val">—</span></div>
+                        <div id="gpu-info" class="muted" style="font-size:12px;margin-top:4px"></div>
+                    </div>
+                </article>
+
+                <!-- Current task -->
+                <article class="card">
+                    <h3 data-i18n="current_task">Текущая задача</h3>
+                    <p id="current-task-empty" class="muted" data-i18n="no_active_task">Нет активной задачи</p>
+                    <div id="current-task-body" class="hidden">
+                        <table class="kv">
+                            <tr><th data-i18n="who">Кто</th><td id="task-user">—</td></tr>
+                            <tr><th data-i18n="when">Когда</th><td id="task-time">—</td></tr>
+                            <tr><th data-i18n="what">Что делает</th><td id="task-desc">—</td></tr>
+                        </table>
+                    </div>
+                    <div id="task-form" class="task-form">
+                        <input type="text" id="task-input" data-i18n-placeholder="enter_task" placeholder="Опишите задачу…" maxlength="200">
+                        <button id="btn-task-start" class="btn btn-primary" data-i18n="start_task">Начать</button>
+                        <button id="btn-task-stop" class="btn btn-danger hidden" data-i18n="stop_task">Завершить</button>
+                    </div>
+                </article>
+
+                <!-- Services -->
+                <article class="card card-wide">
+                    <h3 data-i18n="services_ports">Сервисы / порты</h3>
+                    <div class="table-wrap">
+                        <table class="tbl" id="tbl-ports">
+                            <thead><tr><th data-i18n="port">Порт</th><th data-i18n="ip">IP</th><th data-i18n="service">Сервис</th><th data-i18n="process">Процесс</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <!-- Remote actions -->
+                <article class="card card-wide">
+                    <h3 data-i18n="remote_access">Удалённый доступ</h3>
+                    <div class="row gap">
+                        <button class="btn btn-primary" id="btn-ssh" data-i18n="ssh_connect">🔐 Подключиться по SSH</button>
+                        <button class="btn btn-primary" id="btn-ftp" data-i18n="ftp_open">📂 Открыть FTP</button>
+                        <span class="muted" id="ssh-status" data-i18n="ssh_check">OpenSSH: проверка…</span>
+                    </div>
+                    <div class="row gap">
+                        <button class="btn btn-ghost" id="btn-install-ssh" data-i18n="ssh_install_btn">Установить/запустить OpenSSH</button>
+                        <span class="muted" id="ssh-info"></span>
+                    </div>
+                </article>
+
+                <!-- Processes -->
+                <article class="card card-wide" id="card-processes">
+                    <h3><span data-i18n="processes">Процессы</span> — <span id="proc-hostname">Этот ПК</span></h3>
+                    <div class="row gap" style="margin-bottom:10px">
+                        <button class="btn btn-primary" id="btn-proc-refresh" data-i18n="proc_refresh">🔄 Обновить</button>
+                        <span class="muted" id="proc-status"></span>
+                    </div>
+                    <div class="table-wrap" style="max-height:400px">
+                        <table class="tbl" id="tbl-processes">
+                            <thead><tr><th class="srt" data-col="pid">PID</th><th class="srt" data-col="name">Имя</th><th class="srt" data-col="cpu_percent">CPU % ▼</th><th class="srt" data-col="memory_percent">RAM %</th><th class="srt" data-col="username">Пользователь</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <!-- History -->
+                <article class="card card-wide">
+                    <h3 data-i18n="history">История задач</h3>
+                    <div class="table-wrap">
+                        <table class="tbl" id="tbl-history">
+                            <thead><tr><th>Кто</th><th>Начало</th><th>Конец</th><th>Задача</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+        </main>
+    </section>
+
+    <!-- ============= DEBUG PANEL ============= -->
+    <div id="debug-panel" class="debug-panel hidden">
+        <div class="debug-header">
+            <h3 data-i18n="diagnostics_title">Диагностика P2P</h3>
+            <button id="debug-close" class="icon-btn">&times;</button>
+        </div>
+        <textarea id="debug-output" class="debug-output" readonly spellcheck="false"></textarea>
+    </div>
+
+    <!-- ============= FTP MODAL ============= -->
+    <div id="ftp-overlay" class="ftp-overlay hidden">
+        <div class="ftp-modal">
+            <div class="ftp-header">
+                <h2 id="ftp-title">FTP</h2>
+                <button id="ftp-close" class="icon-btn">&times;</button>
+            </div>
+            <div class="ftp-path" id="ftp-path"></div>
+            <div class="ftp-toolbar">
+                <button id="ftp-btn-back" class="btn btn-ghost" title="Назад">⬆ Назад</button>
+                <button id="ftp-btn-mkdir" class="btn btn-ghost" title="Новая папка">📁 Создать</button>
+                <button id="ftp-btn-upload" class="btn btn-primary" title="Загрузить">📤 Загрузить</button>
+                <button id="ftp-btn-refresh" class="btn btn-ghost" title="Обновить">🔄</button>
+                <span id="ftp-status" class="muted" style="margin-left:auto">—</span>
+            </div>
+            <div class="ftp-table-wrap">
+                <table class="ftp-table">
+                    <thead>
+                        <tr><th style="width:32px"></th><th>Имя</th><th style="width:100px">Размер</th><th style="width:140px">Дата</th></tr>
+                    </thead>
+                    <tbody id="ftp-tbody"></tbody>
+                </table>
+            </div>
+            <div id="ftp-ctx-menu" class="ftp-ctx-menu">
+                <div id="ftp-ctx-download" class="ftp-ctx-item">⬇ Скачать</div>
+                <div id="ftp-ctx-rename" class="ftp-ctx-item">✏ Переименовать</div>
+                <div id="ftp-ctx-delete" class="ftp-ctx-item ftp-ctx-danger">✖ Удалить</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/ftp.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
