@@ -11,6 +11,42 @@ from typing import Any, Dict, List
 
 import eel
 
+# ── Single instance guard ──────────────────────────────────────────────
+_SINGLE_MUTEX_NAME = "Global\\MonitoringSystem-37020"
+_single_mutex_handle = None
+
+
+def _acquire_single_instance() -> None:
+    """Обеспечивает единственный экземпляр приложения через named mutex."""
+    global _single_mutex_handle
+    try:
+        import ctypes
+        kernel32 = ctypes.windll.kernel32
+        _single_mutex_handle = kernel32.CreateMutexW(None, True, _SINGLE_MUTEX_NAME)
+        err = kernel32.GetLastError()
+        if err == 183:  # ERROR_ALREADY_EXISTS
+            kernel32.CloseHandle(_single_mutex_handle)
+            _single_mutex_handle = None
+            _show_error_box(
+                "Monitoring System",
+                "Приложение уже запущено.\n"
+                "Можно запустить только один экземпляр.",
+            )
+            sys.exit(0)
+    except Exception:
+        pass  # не-Windows или нет ctypes — пропускаем
+
+
+def _release_single_instance() -> None:
+    global _single_mutex_handle
+    if _single_mutex_handle is not None:
+        try:
+            import ctypes
+            ctypes.windll.kernel32.CloseHandle(_single_mutex_handle)
+        except Exception:
+            pass
+        _single_mutex_handle = None
+
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
@@ -300,6 +336,7 @@ def _do_quit() -> None:
         eel.close_window()
     except Exception:
         pass
+    _release_single_instance()
     time.sleep(1.0)
     os._exit(0)
 
@@ -359,6 +396,7 @@ def _show_error_box(title: str, message: str) -> None:
 
 
 def main() -> None:
+    _acquire_single_instance()
     try:
         _ensure_web_root()
         _run_fallback()
